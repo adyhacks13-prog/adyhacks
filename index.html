@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AdyHacks</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d16;color:white;font-family:Arial,sans-serif}
+header{padding:20px;background:#101a2a;border-bottom:1px solid #203653}
+.logo{font-size:27px;font-weight:bold;color:#39aaff}
+.logo span{color:white}
+header p{color:#91a5bd;font-size:13px}
+nav{display:flex;gap:9px;overflow:auto;padding:13px;background:#0d1522}
+nav button,.btn{border:1px solid #28466a;background:#14243a;color:white;padding:11px 15px;border-radius:9px;white-space:nowrap}
+nav button.active,.btn.primary{background:#087de0;border-color:#087de0}
+main{padding:16px;max-width:850px;margin:auto}
+h2{font-size:23px}
+.search{width:100%;padding:15px;border-radius:10px;border:1px solid #294363;background:#111d2e;color:white;font-size:15px}
+.banner{background:linear-gradient(120deg,#102d50,#087de0);padding:22px;border-radius:14px;margin:17px 0}
+.banner h2{margin-top:0}
+.banner p{color:#d8eaff}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:#111c2c;border:1px solid #263d59;border-radius:12px;padding:14px}
+.appicon{width:48px;height:48px;border-radius:12px;background:#173d66;display:grid;place-items:center;font-size:25px;margin-bottom:12px}
+.card h3{margin:5px 0;font-size:16px}
+.card p{font-size:12px;color:#9eb0c6;min-height:28px}
+.tag{font-size:11px;color:#54b4ff}
+.card button{width:100%;margin-top:10px}
+.section{margin:25px 0}
+footer{text-align:center;padding:25px;color:#788ba3;font-size:12px}
+.modal{display:none;position:fixed;inset:0;background:#000c;align-items:center;justify-content:center;padding:18px}
+.modalbox{background:#111c2c;border:1px solid #31547b;border-radius:14px;padding:20px;width:100%;max-width:400px}
+.modalbox input{width:100%;margin:12px 0;color:white}
+.note{font-size:12px;color:#a8bdd5;line-height:1.5}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">Ady<span>Hacks</span></div>
+ <p>Games • Apps • Downloads</p>
+</header>
+
+<nav>
+ <button class="active" onclick="showCategory('All',this)">🏠 Home</button>
+ <button onclick="showCategory('Games',this)">🎮 Games</button>
+ <button onclick="showCategory('Apps',this)">📱 Apps</button>
+ <button onclick="openUpload()">⬆️ Upload APK</button>
+</nav>
+
+<main>
+ <div class="banner">
+  <h2>Welcome to AdyHacks!</h2>
+  <p>Your place for games and applications.</p>
+  <button class="btn primary" onclick="document.getElementById('catalog').scrollIntoView()">Explore now</button>
+ </div>
+
+ <div class="section">
+  <input class="search" id="search" placeholder="🔍 Search games and apps..." oninput="filterApps()">
+ </div>
+
+ <div class="section" id="catalog">
+  <h2 id="heading">🔥 Popular downloads</h2>
+  <div class="grid" id="apps"></div>
+ </div>
+
+ <div class="section">
+  <h2>⬆️ Upload your APK</h2>
+  <p class="note">Ai o aplicație proprie? Poți trimite o propunere pentru publicare.</p>
+  <button class="btn primary" onclick="openUpload()">Upload APK</button>
+ </div>
+</main>
+
+<footer>
+ AdyHacks © 2026<br>
+ Download responsibly. Only share files you have permission to distribute.
+</footer>
+
+<div class="modal" id="upload">
+ <div class="modalbox">
+  <h2>⬆️ Upload APK</h2>
+  <p class="note">Alege un fișier APK pentru a-l pregăti pentru trimitere.</p>
+  <input type="file" id="apk" accept=".apk">
+  <p class="note" id="filename">Niciun fișier selectat.</p>
+  <p class="note">Aceasta este doar interfața. Pentru încărcarea și publicarea reală este necesar un server, verificarea securității și aprobarea administratorului.</p>
+  <button class="btn primary" onclick="prepareUpload()">Verifică fișierul</button>
+  <button class="btn" onclick="closeUpload()">Închide</button>
+ </div>
+</div>
+
+<script>
+const data=[
+ {name:"Game 1",cat:"Games",icon:"🎮",desc:"Joc adăugat în catalog."},
+ {name:"Game 2",cat:"Games",icon:"🕹️",desc:"Descoperă un joc nou."},
+ {name:"App 1",cat:"Apps",icon:"📱",desc:"Aplicație din catalog."},
+ {name:"App 2",cat:"Apps",icon:"⚡",desc:"Aplicație recomandată."},
+ {name:"Game 3",cat:"Games",icon:"🏆",desc:"Joc popular."},
+ {name:"App 3",cat:"Apps",icon:"🛠️",desc:"Instrument util."}
+];
+
+let category="All";
+
+function render(list){
+ const area=document.getElementById("apps");
+ area.innerHTML="";
+ if(!list.length){
+  area.innerHTML="<p>Nu am găsit rezultate.</p>";
+  return;
+ }
+ list.forEach(item=>{
+  area.innerHTML+=`
+   <div class="card">
+    <div class="appicon">${item.icon}</div>
+    <div class="tag">${item.cat}</div>
+    <h3>${item.name}</h3>
+    <p>${item.desc}</p>
+    <button class="btn" onclick="alert('Aceasta este o aplicație demonstrativă. Adaugă un link verificat pentru descărcare.')">Details</button>
+   </div>`;
+ });
+}
+
+function filterApps(){
+ const q=document.getElementById("search").value.toLowerCase();
+ render(data.filter(x=>
+  (category==="All"||x.cat===category)&&
+  (x.name.toLowerCase().includes(q)||x.desc.toLowerCase().includes(q))
+ ));
+}
+
+function showCategory(cat,btn){
+ category=cat;
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ document.getElementById("heading").textContent=
+ cat==="All"?"🔥 Popular downloads":cat;
+ filterApps();
+}
+
+function openUpload(){
+ document.getElementById("upload").style.display="flex";
+}
+function closeUpload(){
+ document.getElementById("upload").style.display="none";
+}
+function prepareUpload(){
+ const f=document.getElementById("apk").files[0];
+ if(!f){alert("Alege mai întâi un fișier.");return;}
+ if(!f.name.toLowerCase().endsWith(".apk")){
+  alert("Selectează un fișier APK.");
+  return;
+ }
+ document.getElementById("filename").textContent=
+ "Selectat: "+f.name+" — pregătit pentru verificare.";
+ alert("Fișier selectat. Nu a fost încărcat pe server.");
+}
+render(data);
+</script>
+</body>
+</html>
